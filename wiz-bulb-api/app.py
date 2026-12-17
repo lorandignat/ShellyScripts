@@ -772,6 +772,10 @@ def make_handler(registry: Registry, token: str, ui: bytes):
 
         # -- routing --------------------------------------------------------
 
+        def do_HEAD(self):
+            # Headers only; _raw() suppresses the body for HEAD.
+            self._route("GET")
+
         def do_GET(self):
             self._route("GET")
 

@@ -71,6 +71,12 @@ class ApiTest(unittest.TestCase):
     def test_health(self):
         self.assertEqual(self.request("/healthz"), (200, {"ok": True}))
 
+    def test_head(self):
+        req = urllib.request.Request(self.base + "/", method="HEAD")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+            self.assertEqual(resp.read(), b"")
+
     def test_status_has_color(self):
         code, body = self.request("/bulb/98:77:d5:0a:ba:e0")
         self.assertEqual(code, 200)
