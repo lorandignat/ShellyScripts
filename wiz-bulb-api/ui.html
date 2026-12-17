@@ -1275,7 +1275,7 @@ async function load() {
   if (state.loading) return;
   state.loading = true;
   try {
-    const res = await api("/bulbs?live=1");
+    const res = await api("bulbs?live=1");
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     state.categories = data.categories || [];
@@ -1313,7 +1313,7 @@ async function toggle(bulb) {
   render();
 
   try {
-    const res = await api(`/bulb/${encodeURIComponent(bulb.mac)}/toggle`, { method: "POST" });
+    const res = await api(`bulb/${encodeURIComponent(bulb.mac)}/toggle`, { method: "POST" });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(res.status === 503 ? "no response from the bulb" : "HTTP " + res.status);
@@ -1329,7 +1329,7 @@ async function toggle(bulb) {
 }
 
 async function setColor(bulb, payload) {
-  const res = await postJson(`/bulb/${bulb.mac}/set`,
+  const res = await postJson(`bulb/${bulb.mac}/set`,
     Object.assign({ state: true }, payload));
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -1356,7 +1356,7 @@ async function setColor(bulb, payload) {
 async function newCategory() {
   const name = prompt("New room name:");
   if (!name || !name.trim()) return;
-  const res = await postJson("/categories", { name: name.trim() });
+  const res = await postJson("categories", { name: name.trim() });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     toastError("Could not add room: " + (body.error || "HTTP " + res.status));
@@ -1370,7 +1370,7 @@ async function deleteCategory(id) {
   const cat = state.categories.find(c => c.id === id);
   if (!cat) return;
   if (!confirm(`Delete room "${cat.name}"?\n\nBulbs stay in the list, just uncategorised.`)) return;
-  const res = await api(`/categories/${encodeURIComponent(id)}`, { method: "DELETE" });
+  const res = await api(`categories/${encodeURIComponent(id)}`, { method: "DELETE" });
   if (!res.ok) {
     toastError("Could not delete room: HTTP " + res.status);
     return;
@@ -1382,7 +1382,7 @@ async function deleteCategory(id) {
 }
 
 async function setCategory(bulb, cid) {
-  const res = await postJson(`/bulb/${bulb.mac}/category`, { category: cid || null });
+  const res = await postJson(`bulb/${bulb.mac}/category`, { category: cid || null });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     toastError("Could not change room: " + (body.error || "HTTP " + res.status));
@@ -1397,7 +1397,7 @@ async function removeBulb(bulb) {
   if (!confirm(`Remove ${label} from the list?\n\nIf it is found on the LAN again it will be added back.`)) {
     return;
   }
-  const res = await api(`/bulb/${bulb.mac}`, { method: "DELETE" });
+  const res = await api(`bulb/${bulb.mac}`, { method: "DELETE" });
   if (!res.ok) {
     toastError("Could not remove bulb: HTTP " + res.status);
     return;
